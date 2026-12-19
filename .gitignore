@@ -1,0 +1,4 @@
+build/
+*.zip
+figures/*.aux
+figures/*.log
