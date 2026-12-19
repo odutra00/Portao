@@ -80,6 +80,14 @@ void sysProvEvent(arduino_event_t *sys_event)
 }
 
 
+// Simula um aperto no botao do portao: pulso de 0 por PULSE_DURATION ms.
+// O rele sempre volta para HIGH (desligado), nunca fica preso acionado.
+void pulse_Portao() {
+    digitalWrite(gpio_switch_Portao, LOW);
+    delay(PULSE_DURATION); // Duração do pulso
+    digitalWrite(gpio_switch_Portao, HIGH);
+}
+
 esp_err_t write_callback_Portao(const esp_rmaker_device_t *device, 
                                 const esp_rmaker_param_t *param, 
                                 const esp_rmaker_param_val_t val, 
@@ -96,10 +104,7 @@ esp_err_t write_callback_Portao(const esp_rmaker_device_t *device,
         if (strcmp(param_name, "Power") == 0)
         {
             Serial.printf("Received value = %s for %s - %s\n", val.val.b ? "true" : "false", device_name, param_name);
-            // Enviar pulso de 0 por 200 ms
-            digitalWrite(gpio_switch_Portao, LOW);
-            delay(PULSE_DURATION); // Duração do pulso
-            digitalWrite(gpio_switch_Portao, HIGH);
+            pulse_Portao();
             //esp_rmaker_param_update_and_report(param, val);
             // Voltar ao estado anterior após 200 ms
             //delay(PULSE_DURATION);
@@ -156,12 +161,12 @@ void setup()
 {
     Serial.begin(115200);
     pinMode(gpio_0, INPUT);
+    digitalWrite(gpio_switch_Portao, switch_state_Portao); // nivel antes do pinMode: evita glitch em LOW no boot
     pinMode(gpio_switch_Portao, OUTPUT);
-    digitalWrite(gpio_switch_Portao, switch_state_Portao);
+    digitalWrite(gpio_switch_LEDs, switch_state_LEDs); // nivel antes do pinMode: evita glitch em LOW no boot
     pinMode(gpio_switch_LEDs, OUTPUT);
-    digitalWrite(gpio_switch_LEDs, switch_state_LEDs);
+    digitalWrite(gpio_switch_Hall, switch_state_Hall); // nivel antes do pinMode: evita glitch em LOW no boot
     pinMode(gpio_switch_Hall, OUTPUT);
-    digitalWrite(gpio_switch_Hall, switch_state_Hall);
     pinMode(gpio_sensor_Portao, INPUT);
     attachInterrupt(gpio_sensor_Portao, trataInterrupcaoPortao, CHANGE); // Configura a interrupção para acionar se portao abrir ou fechar
 
@@ -256,16 +261,10 @@ void loop()
           // If key pressed for more than 3secs, but less than 10, reset Wi-Fi
           RMakerWiFiReset(2);
       } else {
-          // Toggle device state
-          switch_state_Portao = !switch_state_Portao;
-          Serial.printf("Toggle State to %s.\n", switch_state_Portao ? "true" : "false");
-          //if (garage_door_Portao) {
-             // garage_door_Portao.updateAndReportParam(ESP_RMAKER_DEF_POWER_NAME, switch_state_Portao);
-             //update_power();
-             update_lockstate(2);
-          //}
-          (switch_state_Portao == false) ? digitalWrite(gpio_switch_Portao, HIGH)
-          : digitalWrite(gpio_switch_Portao, LOW);
+          // Toque curto: aciona o portao com o mesmo pulso usado pelo app.
+          // (O exemplo original alternava o rele e o deixava preso acionado.)
+          Serial.printf("Botao local: pulso no portao.\n");
+          pulse_Portao();
       }
   }
 

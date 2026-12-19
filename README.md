@@ -32,6 +32,7 @@ Manages the LED lighting.
 Manages the hall lighting power supply. The supply is fed phase-to-phase (220 V), so the coils of two relays are jumpered to GPIO 19: one relay on each phase, so that both phases are cut when the switch is off.
 
 # Boot button (GPIO 0)
+- Short press: triggers the garage door with the same 200 ms pulse used by the app.
 - Pressed for more than 10 s: factory reset.
 - Pressed for more than 3 s: Wi-Fi reset.
 
