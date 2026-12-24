@@ -25,15 +25,13 @@ static int gpio_switch = 7;
 // GPIO for virtual device
 static int gpio_0 = 0;
 static int gpio_switch_Portao = 16;//pino 25
-static int gpio_switch_LEDs = 17;     //pino 27
 static int gpio_sensor_Portao = 18; // pino 18
-static int gpio_switch_Hall = 19;    // fonte 220V fase/fase: jumpear os 2 reles neste GPIO
+static int gpio_switch_Hall = 17;     //pino 27. Fonte 220V fase/fase: jumpear os 2 reles neste GPIO
 
 #endif
 
 /* Variable for reading pin status*/
 bool switch_state_Portao = true; //placas de reles acionados com 0
-bool switch_state_LEDs = true; //placas de reles acionados com 0
 bool switch_state_Hall = true; //placas de reles acionados com 0
 bool sensor_state_Portao = false; // 0: aberto, 1: fechado
 bool portao_Interruption_Flag = false;
@@ -43,7 +41,6 @@ int sensor_state_Portao_Int = 1;
 // The framework provides some standard device types like switch, lightbulb,
 // fan, temperaturesensor.
 esp_rmaker_device_t *garage_door_Portao; //Customized device
-static Switch *switch_LEDs = NULL; //Standard Device
 static Switch *switch_Hall = NULL; //Standard Device
 
 void sysProvEvent(arduino_event_t *sys_event)
@@ -119,25 +116,6 @@ esp_err_t write_callback_Portao(const esp_rmaker_device_t *device,
 
 
 
-void write_callback_LEDs(Device *device, Param *param, const param_val_t val,
-                         void *priv_data, write_ctx_t *ctx)
-{
-    // Handle changes in the switch_LEDs state here
-    // Update GPIO state and report parameter
-    const char *device_name = device->getDeviceName();
-    const char *param_name = param->getParamName();
-
-    if (strcmp(param_name, "Power") == 0) {
-        Serial.printf("Received value = %s for %s - %s\n",
-                      val.val.b ? "true" : "false", device_name, param_name);
-        switch_state_LEDs = val.val.b;
-        (switch_state_LEDs == false) ? digitalWrite(gpio_switch_LEDs, HIGH)
-        : digitalWrite(gpio_switch_LEDs, LOW);
-        param->updateAndReport(val);
-    }
-}
-
-
 void write_callback_Hall(Device *device, Param *param, const param_val_t val,
                          void *priv_data, write_ctx_t *ctx)
 {
@@ -163,8 +141,6 @@ void setup()
     pinMode(gpio_0, INPUT);
     digitalWrite(gpio_switch_Portao, switch_state_Portao); // nivel antes do pinMode: evita glitch em LOW no boot
     pinMode(gpio_switch_Portao, OUTPUT);
-    digitalWrite(gpio_switch_LEDs, switch_state_LEDs); // nivel antes do pinMode: evita glitch em LOW no boot
-    pinMode(gpio_switch_LEDs, OUTPUT);
     digitalWrite(gpio_switch_Hall, switch_state_Hall); // nivel antes do pinMode: evita glitch em LOW no boot
     pinMode(gpio_switch_Hall, OUTPUT);
     pinMode(gpio_sensor_Portao, INPUT);
@@ -181,10 +157,9 @@ void setup()
 
 
     // Initialize switch devices
-    switch_LEDs = new Switch("LEDs", &gpio_switch_LEDs, false);
     switch_Hall = new Switch("Hall", &gpio_switch_Hall, false);
     
-    if (!switch_LEDs || !switch_Hall){
+    if (!switch_Hall){
         return;
     }
 
@@ -202,12 +177,10 @@ void setup()
     
     // Registering call backs
     esp_rmaker_device_add_cb(garage_door_Portao, write_callback_Portao, NULL);
-    switch_LEDs->addCb(write_callback_LEDs);
     switch_Hall->addCb(write_callback_Hall);
     
     // Adding switch device to the node
     esp_rmaker_node_add_device(esp_rmaker_get_node(), garage_door_Portao);
-    my_node.addDevice(*switch_LEDs);
     my_node.addDevice(*switch_Hall);
             
     // This is optional

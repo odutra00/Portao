@@ -1,5 +1,5 @@
 # Portao
-This project manages a garage door plus some house lighting with several features. It works with ESP32 and the RainMaker framework.
+This project manages a garage door plus the hall lighting with several features. It works with ESP32 and the RainMaker framework.
 
 ## Dependencies
 This project uses the following libraries:
@@ -13,8 +13,7 @@ This project uses the following libraries:
 | ESP32 pin | Connects to |
 |---|---|
 | GPIO 16 (RX2) | Gate controller push-button input (see "Wiring to the gate motor controller") |
-| GPIO 17 (TX2) | IN of the LEDs relay |
-| GPIO 19 (D19) | IN of both Hall relays (jumpered) |
+| GPIO 17 (TX2) | IN of both Hall relays (jumpered) |
 | GPIO 18 (D18) | Gate controller signal light ("sinaleira") output: door open/closed status |
 | GND | GND of the relay module and of the gate controller |
 
@@ -76,15 +75,11 @@ A pulse only tells that the gate was commanded, not where it is: it can be stopp
 
 # Switch Features
 Remember that activation is done with logic level 0. Deactivation is done with logic level 1, as per the relay modules.
-These features appear as switches in the RainMaker app.
-
-## LEDs
-#### Activates GPIO 17 (TX2)
-Manages the LED lighting.
+This feature appears as a switch in the RainMaker app.
 
 ## Hall
-#### Activates GPIO 19
-Manages the hall lighting power supply. The supply is fed phase-to-phase (220 V), so the coils of two relays are jumpered to GPIO 19: one relay on each phase, so that both phases are cut when the switch is off.
+#### Activates GPIO 17 (TX2)
+Manages the hall lighting power supply. The supply is fed phase-to-phase (220 V), so the coils of two relays are jumpered to GPIO 17: one relay on each phase, so that both phases are cut when the switch is off.
 
 # Boot button (GPIO 0)
 - Short press: triggers the garage door with the same 200 ms pulse used by the app.
