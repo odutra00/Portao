@@ -33,7 +33,7 @@ The gate motor controller has a push-button input with two terminals, "botoeira"
 
 The input is triggered by GND: pressing the button pulls the signal pin to GND. This matches the firmware, which keeps GPIO 16 HIGH and pulses it LOW for 200 ms.
 
-**Direct connection (original installation, no relay).** Three wires. The ESP32 is powered by USB, so the common GND is required:
+**Direct connection (current installation, no relay).** Three wires, in use for more than 2 years and confirmed working again after rewiring in December 2026. The ESP32 is powered by USB, so the common GND is required:
 
 | Gate controller | ESP32 | Direction |
 |---|---|---|
@@ -41,9 +41,11 @@ The input is triggered by GND: pressing the button pulls the signal pin to GND. 
 | sinaleira | GPIO 18 (D18) | input: door open/closed |
 | GND | GND | common reference |
 
-Warning: ESP32 pins are 3.3 V only. If the botoeira terminal idles at 5 V, use the relay option below for GPIO 16.
+When rewiring, power everything off, connect GND first and follow each wire from the controller terminal, so that botoeira and sinaleira are not swapped.
 
-**Relay option (not installed):** a relay contact across the two pins does the same job and keeps the ESP32 isolated from the controller:
+Note: the voltages on the botoeira and sinaleira terminals have not been measured. ESP32 pins are rated for 3.3 V, so measure both terminals before repeating this direct connection with another controller.
+
+**Relay option (not installed, for controllers with higher voltages):** a relay contact across the two pins does the same job and keeps the ESP32 isolated from the controller:
 
 ```
 Gate controller                     Relay module (garage door)
@@ -68,8 +70,8 @@ A pulse only tells that the gate was commanded, not where it is: it can be stopp
 | HIGH | "Aberto" (open) |
 | LOW | "Fechado" (closed) |
 
-- **Measure this output before connecting it.** On some controllers it drives a lamp at 12 V, 24 V or mains voltage (127/220 V), which would destroy the ESP32. The voltage on this controller has not been recorded yet.
-- GPIO 18 accepts 3.3 V maximum. Anything higher needs a suitable interface, such as an optocoupler.
+- On this controller the output is connected directly to GPIO 18.
+- On other controllers this output may drive a lamp at 12 V, 24 V or mains voltage (127/220 V), which would destroy the ESP32. Anything above 3.3 V needs a suitable interface, such as an optocoupler.
 - The firmware does not enable the internal pull-up or pull-down, so the pin must not be left floating.
 
 # Switch Features
